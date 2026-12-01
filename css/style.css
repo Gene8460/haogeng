@@ -45,6 +45,7 @@ a:hover { color: var(--green-dark); }
 .logo-img { height: 42px; width: auto; border-radius: 6px; }
 .logo-text { letter-spacing: 1px; }
 .about-logo { height: 64px; width: auto; margin-bottom: 14px; }
+.about-logo-link { display: inline-block; cursor: pointer; }
 .about-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
 .about-brand .about-logo { margin-bottom: 0; }
 .about-brand-text { display: flex; align-items: center; gap: 6px; line-height: 1.25; }
@@ -151,6 +152,12 @@ a:hover { color: var(--green-dark); }
 .news-body p { color: var(--ink-soft); margin-bottom: 16px; font-size: 15px; line-height: 1.75; }
 .news-photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
 .news-photo { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 8px; }
+/* 首页「媒体报道」实拍照：整张图包 <a> 链到工厂实拍页（没包 <a> 时点了没反应） */
+.news-photo-link { display: block; cursor: pointer; border-radius: 8px; overflow: hidden; }
+.news-photo-link img { transition: transform .25s ease; }
+.news-photo-link:hover img { transform: scale(1.04); }
+.news-photos-cta { text-align: center; margin: -8px 0 22px; font-size: 15px; }
+.news-photos-cta a { font-weight: 600; }
 .news-highlights { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
 .highlight { text-align: center; padding: 16px; background: var(--green-light); border-radius: 10px; }
 .highlight strong { display: block; font-size: 28px; color: var(--green-dark); }
@@ -402,6 +409,7 @@ a:hover { color: var(--green-dark); }
   margin-bottom: 16px;
 }
 .article-cover { margin: 0 0 26px; }
+.article-cover-link { display: block; cursor: pointer; }
 .article-cover img {
   width: 100%;
   height: auto;
@@ -483,7 +491,7 @@ a:hover { color: var(--green-dark); }
   color: var(--ink-soft);
   border-top: 1px solid var(--border);
 }
-.factory-photo-link { display: block; line-height: 0; }
+.factory-photo-link { display: block; line-height: 0; cursor: pointer; }
 .factory-photo-link img { transition: transform .25s ease; }
 .factory-photo-link:hover img { transform: scale(1.05); }
 .factory-photo-hint { display: block; margin-top: 3px; font-size: 12px; color: var(--text-light); }

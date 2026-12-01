@@ -420,13 +420,15 @@ function detailHtml(p, lang, extraHtml) {
   const t = function (key) { return T(lang, key); };
 
   const imgFile = p.img || '';
+  const fullLabel = t('factory.full') || 'View full size';
   let imgHtml;
   if (imgFile && imgExists(imgFile)) {
     const webp = webpOf(imgFile);
-    imgHtml = '<picture>' +
+    imgHtml = '<a class="pd-photo-link" href="/images/' + esc(imgFile) + '" target="_blank" rel="noopener" title="' + esc(fullLabel) + '">' +
+      '<picture>' +
       (imgExists(webp) ? '<source srcset="/images/' + esc(webp) + '" type="image/webp">' : '') +
       '<img src="/images/' + esc(imgFile) + '" alt="' + esc(name) + '" loading="lazy">' +
-      '</picture>';
+      '</picture></a>';
   } else {
     imgHtml = '<div style="color:#adb5bd;">📷 No image available</div>';
   }
@@ -443,9 +445,10 @@ function detailHtml(p, lang, extraHtml) {
         const srcset = imgExists(gWebp) ? '/images/' + esc(gWebp) : '';
         if (!src) return '';
         return '<div class="pd-gallery-slide' + (i === 0 ? ' active' : '') + '" data-idx="' + i + '">' +
+          '<a class="pd-photo-link" href="' + src + '" target="_blank" rel="noopener" title="' + esc(fullLabel) + '">' +
           '<picture>' + (srcset ? '<source srcset="' + srcset + '" type="image/webp">' : '') +
           '<img src="' + src + '" alt="' + esc(name) + ' — view ' + (i + 1) + '" loading="lazy">' +
-          '</picture></div>';
+          '</picture></a></div>';
       }).join('') +
       '</div>' +
       '<button type="button" class="pd-gallery-next" id="pdGalleryNext" aria-label="Next">›</button>' +
@@ -485,10 +488,10 @@ function detailHtml(p, lang, extraHtml) {
       '<section class="pd-section pd-accessories" id="pd-accessories">' +
       '<h2 class="pd-section-title">' + esc(t('products.detail.accessories.title')) + '</h2>' +
       '<p class="pd-acc-subtitle">' + esc(t('products.detail.accessories.subtitle')) + '</p>' +
-      '<div class="pd-acc-image"><picture>' +
+      '<div class="pd-acc-image"><a class="pd-photo-link" href="/images/' + esc(p.accessoriesImg) + '" target="_blank" rel="noopener" title="' + esc(fullLabel) + '"><picture>' +
       (imgExists(accWebp) ? '<source srcset="/images/' + esc(accWebp) + '" type="image/webp">' : '') +
       '<img src="/images/' + esc(p.accessoriesImg) + '" alt="' + esc(name) + ' accessories" loading="lazy">' +
-      '</picture></div>' +
+      '</picture></a></div>' +
       '<ol class="pd-acc-list">' + accItems + '</ol>' +
       '</section>';
   }
@@ -1306,10 +1309,11 @@ function buildArticle(a, lang) {
 
   const coverSrc = (a.img && imgExists(a.img)) ? '/images/' + a.img : '/images/og-image.jpg';
   const cover = '<figure class="article-cover">' +
+    '<a class="article-cover-link" href="' + urls.catPath(a.cat || 'tiller', lang) + '">' +
     '<picture>' +
     (a.img && imgExists(webpOf(a.img)) ? '<source srcset="/images/' + esc(webpOf(a.img)) + '" type="image/webp">' : '') +
     '<img src="' + esc(coverSrc) + '" alt="' + esc(title) + '" loading="lazy">' +
-    '</picture></figure>';
+    '</picture></a></figure>';
 
   const meta = '<p class="article-meta">' +
     (a.date ? '<span>' + esc(t('articles.published')) + ': ' + esc(a.date) + '</span>' : '') +
@@ -1713,7 +1717,7 @@ function buildRootRedirect() {
     '</head>',
     '<body>',
     '  <div class="box">',
-    '    <img src="/images/logo-haogeng.jpg" alt="Haogeng">',
+    '    <a href="/en/" aria-label="Haogeng"><img src="/images/logo-haogeng.jpg" alt="Haogeng"></a>',
     '    <h1>Liuzhou Haogeng International Trade Co., Ltd.</h1>',
     '    <p>Taking you to the English site…</p>',
     '    <p class="langs">' + links + '</p>',

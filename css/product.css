@@ -169,6 +169,13 @@
   height: auto;
   object-fit: contain;
 }
+/* 产品图包 <a>：点了能看大图（没包时点了没反应） */
+.pd-photo-link {
+  display: block;
+  cursor: pointer;
+  max-width: 100%;
+}
+.pd-hero-image .pd-photo-link { max-height: 300px; }
 
 /* 内容区块通用样式 */
 .pd-section {
@@ -365,6 +372,13 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+.pd-gallery-slide .pd-photo-link {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .pd-gallery-prev,
 .pd-gallery-next {
