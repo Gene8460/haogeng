@@ -671,3 +671,42 @@ Rendering Liquid: docs/P2-content-plan.md
 **提交**：`740b5d0`（代码）→ Pages 构建 success。
 
 **教训**：同一个词别在一张卡里当两次标题/按钮；深色背景专用的 `.btn-ghost` 放到白底元素上 = 隐形按钮（页面看起来「没有按钮」，实际 DOM 里有）。
+
+---
+
+## 2026-12-01 老板报「苹果手机里点图片进不了其他页面，只能停在主页」—— 全站图片补真链接
+
+**老板原话**：「www.haogeng.net 我的网站为什么在苹果手机自带的浏览器上点图片进不了其他页面，只能停留在主页，是什么原因」
+
+**诊断（先复现再改，不猜）**：用 Playwright 的 **WebKit**（就是 Safari 的渲染内核）开 **iPhone 视口 390×844 + 触摸**，对线上站 6 语种逐页扫：
+
+- 根域名 → `/en/` 跳转正常；页面无 JS 报错；☰ 菜单能开、导航链接能跳；页脚链接正常；产品卡的图能跳产品页 —— **不是 Safari 的问题、不是缓存、不是 JS 报错、不是移动端菜单**
+- 真正的死图是**首页「媒体报道」那 3 张工厂实拍照**：它们的 `<img>` 外面**没有 `<a>`**。浏览器里点一张普通图片 = 点了个图片，不会跳页 —— 表现就是「点了没反应、还停在主页」。
+- 同一批照片在「工厂实拍」页是能点的（点开原图），所以老板会误以为「有的图能点有的不能」。
+
+**改法（改生成器/模板，不改 js/）**：页面是服务端渲染的，改前端脚本对已上线页无效。
+
+| 位置 | 改成 |
+|---|---|
+| 首页 3 张实拍照 | 整张图包 `<a href="/{lang}/factory.html" class="news-photo-link">`（同标签页跳「工厂实拍」，不新开标签 —— iOS Safari 新标签容易被当成「没反应」） |
+| 首页实拍照下方 | 加一个带文字的入口 `<p class="news-photos-cta"><a href="/{lang}/factory.html" data-i18n="nav.factory">工厂实拍</a> →</p>`（`data-i18n` 由 `applyI18n()` 服务端渲染成 6 语种） |
+| 首页「桂耕农机」logo | 包 `<a>` → 工厂实拍页 |
+| 产品页主图 / 多角度图集 / 配件大图 | 包 `<a href="/images/xxx.jpg" target="_blank" rel="noopener" title="查看大图">`（复用现成 i18n key `factory.full`，不新造文案） |
+| 指南文章封面 | 包 `<a>` → 对应品类页 |
+| 根目录跳转页 logo | 包 `<a>` → `/en/` |
+
+**配套**：`css/style.css` v=21 → v=22、`css/product.css` v=7 → v=8（`templates/index.html` / `product.html` / `404.html` 三个文件同步 bump）；新增 `.news-photo-link` / `.news-photos-cta` / `.about-logo-link` / `.pd-photo-link` / `.article-cover-link` 样式。
+
+**验证**：
+- 全站 244 页 1129 张 `<img>` 扫描：**0 张**「没有 `<a>`」的死图（改之前是首页 3 张实拍照 + 7 个 logo + 60 个配件图 + 60 个指南封面）
+- `python scripts/seo_check.py` 十项全过
+- Playwright（**WebKit + Chromium** 各一遍，iPhone 视口 + 触摸）11/11 用例通过：首页 3 张实拍照 / CTA / 桂耕 logo / 产品卡图 → 跳对应页面；产品页主图、图集 → 新标签打开原图；指南封面 → 品类页
+- 点击点做 `elementFromPoint` 命中测试：图片中心命中的就是图片本身（**没有隐形浮层挡住点击**）
+- 线上 `https://haogeng.net/en/` 已是新结构（`style.css?v=22`），线上 WebKit 实测同样 11/11
+
+**提交**：`250c98c`（代码）→ Pages 构建 success。
+
+**教训**：
+1. 「点了没反应」= **假链接**：先 `getAttribute('href')` 看是不是 null，再看 computed `cursor` 是不是 auto；改的地方在 `scripts/build-static.js`（页面服务端渲染），**改完要扫全站同类元素**，别只修被点的那一个。
+2. 图片配 `<a>` 时**先想清楚跳哪**：同页内锚点（`#home`）在 iPhone 上等于「没反应」，新标签（`target="_blank"`）在 iOS Safari 上容易被忽略 —— 首页这种「点图要去另一个页」的场景一律同标签页跳。
+3. 改完用**站点的真实引擎**验：Safari 的问题只有 WebKit 内核能复现，Chromium 通过不代表 iPhone 通过。
